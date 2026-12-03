@@ -905,7 +905,515 @@ def industry_comparison():
 
 
 # ==========================================
-# THREE SIDEBAR PAGES WITH ICONS
+# PAGE 4 — SOURCE CODE
+# ==========================================
+
+def source_code():
+
+    st.header("Source Code")
+
+    st.write(
+        "Explore the source code and data preparation "
+        "procedures behind the Financial Performance Analyzer."
+    )
+
+    st.subheader("GitHub Repository")
+
+    st.markdown(
+        "[View the complete GitHub repository]"
+        "(https://github.com/SiyuL0226/"
+        "AC420-Financial-Performance-Analyzer)"
+    )
+
+    st.subheader("Python Source Files")
+
+    base_dir = Path(__file__).resolve().parent
+
+    source_files = {
+        "streamlit_app.py": "Main Streamlit application",
+        "data.py": "Data retrieval and processing",
+        "financial_ratios.py": "Financial ratio calculations",
+        "historical_analysis.py": "Historical ratio analysis",
+        "dupont_analysis.py": "DuPont analysis",
+        "industry_benchmark.py": "Industry benchmark comparison",
+        "prepare_benchmark": "Compustat data preparation",
+        "requirements.txt": "Required Python packages"
+    }
+
+    for filename, description in source_files.items():
+
+        with st.expander(f"{filename} — {description}"):
+
+            file_path = base_dir / filename
+
+            if file_path.exists():
+
+                st.code(
+                    file_path.read_text(encoding="utf-8"),
+                    language=(
+                        "text"
+                        if filename.endswith(".txt")
+                        else "python"
+                    )
+                )
+
+            else:
+                st.info("Source file is unavailable.")
+
+    st.subheader("Google Colab Notebook")
+
+    st.markdown(
+        "[Industry Benchmark Data Preparation Notebook]"
+        "(https://colab.research.google.com/drive/"
+        "1c70myCEQW4fVBZGYm7GeDLdXJep4XjZn)"
+    )
+
+    st.write(
+        "The notebook contains the Compustat data cleaning, "
+        "financial ratio calculations, industry selection, "
+        "and benchmark construction procedures."
+    )
+
+    notebook_path = base_dir / "industry_benchmark.ipynb"
+
+    if notebook_path.exists():
+
+        import json
+
+        notebook = json.loads(
+            notebook_path.read_text(encoding="utf-8")
+        )
+
+        with st.expander("View Full Colab Source Code"):
+
+            for cell in notebook.get("cells", []):
+
+                if cell.get("cell_type") == "code":
+
+                    st.code(
+                        "".join(cell.get("source", [])),
+                        language="python"
+                    )
+
+    else:
+
+        st.caption(
+            "The original notebook is available "
+            "through the Colab link above."
+        )
+
+
+# ==========================================
+# PAGE 5 — DATA SOURCES & AI USAGE
+# ==========================================
+
+def data_sources():
+
+    st.header("Data Sources & AI Usage")
+
+    st.write(
+        "This page documents the data sources, methodology, "
+        "and AI assistance used in developing this application."
+    )
+
+    st.subheader("1. Yahoo Finance")
+
+    st.markdown("""
+    **Source:** [Yahoo Finance](https://finance.yahoo.com/)
+
+    **Purpose:** Individual company financial analysis.
+
+    **Data Acquisition:**
+
+    Company-specific financial data are retrieved dynamically
+    through the `yfinance` Python package based on the stock
+    ticker entered by the user.
+
+    - `yf.Ticker(ticker)` identifies the selected company.
+    - `get_income_stmt(freq="yearly")` retrieves annual
+      income statements.
+    - `get_balance_sheet(freq="yearly")` retrieves annual
+      balance sheets.
+    - `get_info()` retrieves company information.
+
+    Financial ratios are calculated using Python based
+    on the retrieved financial statements.
+    """)
+
+    st.subheader("2. WRDS Compustat")
+
+    st.markdown("""
+    **Source:** [WRDS Compustat North America Fundamentals Annual](https://wrds-www.wharton.upenn.edu/)
+
+    **Purpose:** Construction of historical industry benchmarks.
+
+    **Data Acquisition:**
+
+    Annual financial statement data were downloaded from
+    WRDS Compustat as a CSV file and imported into Google
+    Colab for data preprocessing and benchmark calculations.
+    """)
+
+    cols = st.columns(4)
+
+    cols[0].metric("Fiscal Years", "2015-2025")
+    cols[1].metric("Industries", "21")
+    cols[2].metric("Companies", "4,860")
+    cols[3].metric("Observations", "40,197")
+
+    st.subheader("3. Data Processing and Methodology")
+
+    st.markdown("""
+    The industry benchmark construction process includes:
+
+    1. Cleaning and standardizing Compustat financial data.
+    2. Removing duplicate company-year observations.
+    3. Excluding financial industries.
+    4. Calculating company-level financial ratios.
+    5. Selecting 21 non-financial industries.
+    6. Grouping companies by two-digit SIC codes
+       and fiscal years.
+    7. Calculating industry median ratios and valid
+       observation counts.
+    8. Creating ticker-to-industry mappings.
+    9. Exporting processed CSV files for Streamlit.
+
+    Industry medians are used instead of means to reduce
+    the influence of extreme financial ratio values.
+
+    Each industry-year ratio benchmark requires at least
+    20 valid observations.
+
+    **Processed Files:**
+
+    - `industry_benchmarks_final.csv`
+    - `ticker_industry_mapping_final.csv`
+    - `industry_coverage_final.csv`
+
+    The Streamlit application loads the precomputed benchmark
+    and ticker mapping files rather than directly querying WRDS.
+    """)
+
+    st.subheader("4. Why Two Data Sources?")
+
+    st.markdown("""
+    Compustat provides standardized historical financial data
+    across a large number of companies, making it suitable
+    for constructing industry benchmarks.
+
+    Yahoo Finance allows the application to dynamically
+    retrieve company-specific financial data without
+    requiring users to have WRDS access.
+
+    Combining these sources balances historical data coverage,
+    accessibility, and application interactivity.
+    """)
+
+    st.subheader("5. Additional Resources")
+
+    st.markdown("""
+    - [Streamlit](https://streamlit.io/): Application development
+      and interactive visualization.
+    - [pandas](https://pandas.pydata.org/): Data processing
+      and analysis.
+    - [NumPy](https://numpy.org/): Numerical calculations.
+    - [Google Colab](https://colab.research.google.com/):
+      Industry benchmark data preparation.
+    - [Google Favicons](https://www.google.com/):
+      Company website icons displayed in the application.
+    """)
+
+    st.subheader("6. AI Usage Disclosure")
+
+    st.markdown("""
+    **Industry Benchmark Component**
+
+    **AI Tool:** OpenAI ChatGPT
+
+    ChatGPT was used to assist with:
+
+    - Developing data cleaning and preprocessing code.
+    - Handling missing values and duplicate observations.
+    - Developing financial ratio calculation procedures.
+    - Industry selection and SIC classification.
+    - Calculating industry medians and valid observation counts.
+    - Creating ticker-to-industry mappings.
+    - Integrating industry benchmarks into Streamlit.
+    - Developing comparison tables and charts.
+    - Debugging Python and data integration errors.
+    - Preparing technical documentation.
+
+    **Locations of AI Assistance:**
+
+    - Industry Benchmark Google Colab notebook
+    - `prepare_benchmark`
+    - `industry_benchmark.py`
+    - Industry Comparison section of `streamlit_app.py`
+    - Documentation for the industry benchmark component
+
+    The underlying financial data were obtained from
+    WRDS Compustat and Yahoo Finance, not generated by AI.
+
+    Financial ratios and industry benchmarks were calculated
+    using Python based on the financial data.
+    """)
+
+    # Additional AI disclosures from other team members
+    # should be added here before final submission.
+
+    st.subheader("7. Limitations")
+
+    st.markdown("""
+    - Industry benchmarks cover only 21 selected
+      non-financial industries.
+    - Benchmark availability varies by fiscal year
+      and financial ratio.
+    - Two-digit SIC codes represent broad industry groups
+      rather than exact direct competitors.
+    - The selected company's observations may be included
+      in its industry benchmark.
+    - Differences in data reporting and financial statement
+      classifications between Compustat and Yahoo Finance
+      may affect comparability.
+    - Historical company comparisons depend on the annual
+      financial statements available through Yahoo Finance.
+    """)
+
+
+# ==========================================
+# PAGE 6 — FINANCIAL CONCEPTS & HELP
+# ==========================================
+
+def financial_help():
+
+    st.header("Financial Concepts & Help")
+
+    st.write(
+        "This page explains the key financial concepts "
+        "used in the application and provides guidance "
+        "on interpreting the analysis."
+    )
+
+    st.subheader("1. Financial Ratios")
+
+    with st.expander("Return on Assets (ROA)"):
+
+        st.latex(
+            r"\mathrm{ROA}="
+            r"\frac{\mathrm{Net\ Income}}"
+            r"{\mathrm{Average\ Total\ Assets}}"
+        )
+
+        st.write(
+            "ROA measures how efficiently a company "
+            "uses its assets to generate profit. "
+            "A higher ROA generally indicates greater "
+            "asset profitability."
+        )
+
+    with st.expander("Return on Equity (ROE)"):
+
+        st.latex(
+            r"\mathrm{ROE}="
+            r"\frac{\mathrm{Net\ Income}}"
+            r"{\mathrm{Average\ Equity}}"
+        )
+
+        st.write(
+            "ROE measures profitability relative to "
+            "shareholders' equity. A higher ROE may "
+            "reflect stronger profitability or greater "
+            "financial leverage."
+        )
+
+    with st.expander("Profit Margin"):
+
+        st.latex(
+            r"\mathrm{Profit\ Margin}="
+            r"\frac{\mathrm{Net\ Income}}"
+            r"{\mathrm{Revenue}}"
+        )
+
+        st.write(
+            "Profit margin measures how much net income "
+            "a company generates per dollar of revenue."
+        )
+
+    with st.expander("Current Ratio"):
+
+        st.latex(
+            r"\mathrm{Current\ Ratio}="
+            r"\frac{\mathrm{Current\ Assets}}"
+            r"{\mathrm{Current\ Liabilities}}"
+        )
+
+        st.write(
+            "The current ratio measures a company's ability "
+            "to meet its short-term obligations. A higher "
+            "ratio may indicate stronger liquidity, but an "
+            "excessively high ratio may indicate inefficient "
+            "asset utilization."
+        )
+
+    with st.expander("Debt-to-Equity Ratio"):
+
+        st.latex(
+            r"\mathrm{D/E}="
+            r"\frac{\mathrm{Total\ Debt}}"
+            r"{\mathrm{Equity}}"
+        )
+
+        st.write(
+            "The debt-to-equity ratio measures financial "
+            "leverage. A higher ratio indicates greater "
+            "reliance on debt financing and may indicate "
+            "higher financial risk."
+        )
+
+    with st.expander("Asset Turnover"):
+
+        st.latex(
+            r"\mathrm{Asset\ Turnover}="
+            r"\frac{\mathrm{Revenue}}"
+            r"{\mathrm{Average\ Total\ Assets}}"
+        )
+
+        st.write(
+            "Asset turnover measures how efficiently "
+            "a company uses its assets to generate revenue."
+        )
+
+    st.subheader("2. Historical Ratio Trends")
+
+    st.write(
+        "Historical ratio trends help users evaluate whether "
+        "a company's profitability, liquidity, leverage, "
+        "and operating efficiency have improved or declined "
+        "over time."
+    )
+
+    st.subheader("3. Year-over-Year Comparison")
+
+    st.markdown("""
+    Year-over-year comparisons measure changes in financial
+    ratios between consecutive fiscal years.
+
+    - **pp:** Percentage-point change.
+    - **x:** Change in ratio multiples.
+
+    For example, an increase in ROA from 10% to 12%
+    represents an increase of 2 percentage points,
+    rather than a 2% relative increase.
+    """)
+
+    st.subheader("4. DuPont Analysis")
+
+    st.latex(
+        r"\mathrm{ROE}="
+        r"\mathrm{Profit\ Margin}\times"
+        r"\mathrm{Asset\ Turnover}\times"
+        r"\mathrm{Equity\ Multiplier}"
+    )
+
+    st.markdown("""
+    DuPont analysis decomposes ROE into three components:
+
+    - **Profit Margin:** Profitability.
+    - **Asset Turnover:** Operating efficiency.
+    - **Equity Multiplier:** Financial leverage.
+
+    This decomposition helps identify the underlying
+    drivers of a company's return on equity.
+    """)
+
+    st.latex(
+        r"\mathrm{Equity\ Multiplier}="
+        r"\frac{\mathrm{Average\ Total\ Assets}}"
+        r"{\mathrm{Average\ Equity}}"
+    )
+
+    st.subheader("5. Industry Benchmark Comparison")
+
+    st.markdown("""
+    Industry benchmarking compares a company's financial
+    ratios with the median ratios of companies within
+    the same two-digit SIC industry and fiscal year.
+
+    **Key Concepts:**
+
+    - **SIC:** Standard Industrial Classification,
+      used to group companies by industry.
+    - **Industry Median:** The middle value of valid
+      financial ratio observations in an industry.
+    - **Peer Count:** The number of valid observations
+      used for a particular industry ratio.
+    - **Difference:** Company ratio minus industry median.
+    - **Position:** Whether the company is above,
+      below, or at the industry median.
+
+    Each industry-year ratio benchmark requires
+    at least 20 valid observations.
+    """)
+
+    st.latex(
+        r"\mathrm{Difference}="
+        r"\mathrm{Company\ Ratio}-\mathrm{Industry\ Median}"
+    )
+
+    st.markdown("""
+    **Example:**
+
+    If a company's ROA is 18% and the industry median
+    is 12%, the difference is +6 percentage points.
+    The company is above the industry median.
+    """)
+
+    st.info(
+        "Above median does not always indicate better "
+        "financial performance. For example, a higher "
+        "debt-to-equity ratio may indicate greater "
+        "financial risk."
+    )
+
+    st.subheader("6. How to Use the Application")
+
+    st.markdown("""
+    1. Enter a stock ticker in the sidebar.
+    2. Click **Analyze** to retrieve financial data.
+    3. Open **Company Overview** for company information
+       and key financial metrics.
+    4. Open **Financial Analysis** to explore financial
+       ratios, historical trends, and DuPont analysis.
+    5. Open **Industry Comparison** to compare the
+       company with its industry benchmarks.
+    6. Select an available fiscal year and financial
+       ratio for detailed comparisons.
+    """)
+
+    st.subheader("7. Understanding Missing Values")
+
+    st.markdown("""
+    **N/A** indicates that a financial ratio or industry
+    benchmark is unavailable.
+
+    Possible reasons include:
+
+    - Missing financial statement information.
+    - Insufficient historical balances.
+    - Invalid or zero denominators.
+    - Fewer than 20 valid industry observations.
+    - The company is outside the selected industries.
+    """)
+
+    st.caption(
+        "This application is designed for educational "
+        "financial statement analysis and does not "
+        "provide investment advice."
+    )
+
+
+# ==========================================
+# SIX SIDEBAR PAGES WITH ICONS
 # ==========================================
 
 overview_page = st.Page(
@@ -930,11 +1438,35 @@ industry_page = st.Page(
     url_path="industry",
 )
 
+source_page = st.Page(
+    source_code,
+    title="Source Code",
+    icon=":material/code:",
+    url_path="source-code",
+)
+
+sources_page = st.Page(
+    data_sources,
+    title="Data Sources & AI Usage",
+    icon=":material/database:",
+    url_path="data-sources",
+)
+
+help_page = st.Page(
+    financial_help,
+    title="Financial Concepts & Help",
+    icon=":material/menu_book:",
+    url_path="help",
+)
+
 current_page = st.navigation(
     [
         overview_page,
         analysis_page,
-        industry_page
+        industry_page,
+        source_page,
+        sources_page,
+        help_page
     ],
     position="hidden"
 )
@@ -981,6 +1513,28 @@ with st.sidebar:
         industry_page,
         label="Industry Comparison",
         icon=":material/bar_chart:"
+    )
+
+    st.divider()
+
+    st.caption("Documentation & Help")
+
+    st.page_link(
+        source_page,
+        label="Source Code",
+        icon=":material/code:"
+    )
+
+    st.page_link(
+        sources_page,
+        label="Data Sources & AI Usage",
+        icon=":material/database:"
+    )
+
+    st.page_link(
+        help_page,
+        label="Financial Concepts & Help",
+        icon=":material/menu_book:"
     )
 
     st.divider()
@@ -1042,20 +1596,32 @@ if analyze_clicked or not st.session_state.has_loaded:
 # DISPLAY SELECTED PAGE
 # ==========================================
 
-if st.session_state.load_error:
-    st.error(st.session_state.load_error)
+documentation_pages = {
+    "source-code",
+    "data-sources",
+    "help"
+}
 
-if st.session_state.report is None:
+if current_page.url_path in documentation_pages:
 
-    st.info(
-        "Enter a ticker in the sidebar "
-        "and click Analyze."
+    current_page.run()
+
+else:
+
+    if st.session_state.load_error:
+        st.error(st.session_state.load_error)
+
+    if st.session_state.report is None:
+
+        st.info(
+            "Enter a ticker in the sidebar "
+            "and click Analyze."
+        )
+
+        st.stop()
+
+    show_company_heading(
+        st.session_state.report
     )
 
-    st.stop()
-
-show_company_heading(
-    st.session_state.report
-)
-
-current_page.run()
+    current_page.run()
